@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCC Lobby Clock</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@300;500&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#05221a}
+body{font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;color:#f4ecd6}
+.stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 48%,#13563f 0%,#0a3a2b 48%,#05221a 100%)}
+.pattern{position:absolute;inset:0;opacity:.075;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23d9b45a' stroke-width='1.4'><path d='M60 8 L74 46 L112 60 L74 74 L60 112 L46 74 L8 60 L46 46 Z'/><path d='M23 23 L60 38 L97 23 L82 60 L97 97 L60 82 L23 97 L38 60 Z'/><circle cx='60' cy='60' r='14'/></g></svg>");background-size:5.2vw 5.2vw}
+.glow{position:absolute;left:50%;top:50%;width:57vw;height:57vw;margin:-28.5vw 0 0 -28.5vw;border-radius:50%;background:radial-gradient(circle,rgba(217,180,90,.17) 0%,rgba(217,180,90,0) 62%);animation:breathe 8s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.07);opacity:1}}
+.frame{position:absolute;inset:1.9vw;border:.16vw solid rgba(217,180,90,.6);border-radius:.7vw}
+.frame:after{content:"";position:absolute;inset:.6vw;border:.08vw solid rgba(217,180,90,.28);border-radius:.45vw}
+.corner{position:absolute;width:2.4vw;height:2.4vw;background:#d9b45a;transform:rotate(45deg)}
+.corner:after{content:"";position:absolute;inset:.47vw;background:#0b3d2d}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.brand{font-family:Cinzel,serif;font-weight:700;letter-spacing:.42em;font-size:1.8vw;color:#d9b45a;margin-left:.42em}
+.rule{display:flex;align-items:center;justify-content:center;gap:1.35vw;margin:1.6vw 0}
+.rule span{width:15.6vw;height:.1vw;background:linear-gradient(90deg,transparent,#d9b45a,transparent)}
+.rule i{width:1vw;height:1vw;background:#d9b45a;transform:rotate(45deg)}
+.time{display:flex;align-items:baseline;justify-content:center;font-weight:300;line-height:1;font-size:13.5vw;color:#fbf6e8;font-variant-numeric:tabular-nums;text-shadow:0 .3vw 1.6vw rgba(0,0,0,.35);margin-top:.6vw}
+.colon{display:inline-block;transform:translateY(-.9vw);margin:0 .2vw;animation:blink 2s steps(1) infinite}
+@keyframes blink{50%{opacity:.3}}
+.ap{font-size:3.6vw;font-weight:500;color:#d9b45a;margin-left:1.6vw;letter-spacing:.08em}
+.date{font-size:3vw;font-weight:500;color:#d9b45a;letter-spacing:.04em;margin-top:1.4vw}
+.hijri{display:flex;align-items:center;justify-content:center;gap:1.6vw;margin-top:1.3vw}
+.hen{font-size:2.3vw;color:rgba(244,236,214,.85);letter-spacing:.04em}
+.dot{width:.55vw;height:.55vw;background:#d9b45a;transform:rotate(45deg)}
+.har{font-family:Amiri,serif;font-size:2.9vw;color:#d9b45a;direction:rtl}
+.greet{font-size:1.55vw;letter-spacing:.3em;color:rgba(244,236,214,.75);text-transform:uppercase}
+.greet b{font-family:Amiri,serif;font-size:2.3vw;letter-spacing:0;color:#d9b45a;margin-right:1.5vw;vertical-align:-.2vw}
+</style>
+</head>
+<body>
+<div class="stage"><div class="pattern"></div><div class="glow"></div><div class="frame"></div>
+<div class="corner" style="left:.7vw;top:.7vw"></div><div class="corner" style="right:.7vw;top:.7vw"></div>
+<div class="corner" style="left:.7vw;bottom:.7vw"></div><div class="corner" style="right:.7vw;bottom:.7vw"></div>
+<div class="wrap">
+  <div class="brand">MUSLIM COMMUNITY CENTER</div>
+  <div class="rule"><span></span><i></i><span></span></div>
+  <div class="time"><span id="hh">--</span><span class="colon">:</span><span id="mm">--</span><span class="ap" id="ap"></span></div>
+  <div class="date" id="date">&nbsp;</div>
+  <div class="hijri" id="hijri"><span class="hen" id="hen"></span><span class="dot"></span><span class="har" id="har"></span></div>
+  <div class="rule"><span></span><i></i><span></span></div>
+  <div class="greet"><b>السلام عليكم</b>Welcome to MCC</div>
+</div></div>
+<script>
+/* Hijri dates follow the Central Hilal Committee of North America (hilalcommittee.org).
+   Add one line per month as CHC announces it: [Gregorian date of the 1st, Hijri year, month number 1-12].
+   If a month is missing, the page assumes the previous month ran 30 days. */
+var CHC_MONTH_STARTS = [
+  ["2026-12-11", 1448, 7]   // 1 Rajab 1448 = Fri Dec 11, 2026 (CHC)
+];
+var EN=["Muharram","Safar","Rabi' al-Awwal","Rabi' al-Thani","Jumada al-Ula","Jumada al-Akhirah","Rajab","Sha'ban","Ramadan","Shawwal","Dhu al-Qi'dah","Dhu al-Hijjah"];
+var AR=["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+var TZ="America/Chicago";
+function parts(d,o){o.timeZone=TZ;var p=new Intl.DateTimeFormat("en-US",o).formatToParts(d),r={};p.forEach(function(x){r[x.type]=x.value});return r;}
+function dayNum(y,m,d){return Math.round(Date.UTC(y,m-1,d)/864e5);}
+function arDigits(n){return String(n).replace(/\d/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c]});}
+function hijri(y,m,d){
+  var today=dayNum(y,m,d),best=null;
+  CHC_MONTH_STARTS.forEach(function(s){var a=s[0].split("-").map(Number),n=dayNum(a[0],a[1],a[2]);if(n<=today&&(!best||n>best.n))best={n:n,y:s[1],m:s[2]};});
+  if(!best)return null;
+  var day=today-best.n+1,hy=best.y,hm=best.m;
+  while(day>30){day-=30;hm++;if(hm>12){hm=1;hy++;}}
+  return {d:day,m:hm,y:hy};
+}
+var last="";
+function tick(){
+  var now=new Date(),t=parts(now,{hour:"numeric",minute:"2-digit",hour12:true,year:"numeric",month:"numeric",day:"numeric"});
+  document.getElementById("hh").textContent=t.hour;
+  document.getElementById("mm").textContent=t.minute;
+  document.getElementById("ap").textContent=(t.dayPeriod||"").toUpperCase();
+  var key=t.year+"-"+t.month+"-"+t.day;
+  if(key!==last){
+    last=key;
+    var dd=parts(now,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+    document.getElementById("date").textContent=dd.weekday+", "+dd.month+" "+dd.day+", "+dd.year;
+    var h=hijri(+t.year,+t.month,+t.day);
+    if(h){document.getElementById("hen").textContent=h.d+" "+EN[h.m-1]+" "+h.y+" AH";
+          document.getElementById("har").textContent=arDigits(h.d)+" "+AR[h.m-1]+" "+arDigits(h.y)+" هـ";}
+    else document.getElementById("hijri").style.display="none";
+  }
+}
+tick();setInterval(tick,1000);
+setTimeout(function(){location.reload()},6*3600*1000);
+</script>
+</body>
+</html>
